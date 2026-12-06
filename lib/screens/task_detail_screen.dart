@@ -116,6 +116,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
+                expandedTitleScale: 1.0,
                 titlePadding: EdgeInsetsDirectional.only(
                   start: titleInset,
                   bottom: 16,

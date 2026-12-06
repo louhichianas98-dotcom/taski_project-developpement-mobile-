@@ -1,6 +1,6 @@
 {
-    "name": "taski_project",
-    "short_name": "taski_project",
+    "name": "TASKI",
+    "short_name": "TASKI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

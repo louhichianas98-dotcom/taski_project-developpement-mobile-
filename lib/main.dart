@@ -11,7 +11,7 @@ class TaskiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF4F46A5));
     return MaterialApp(
-      title: 'Taski',
+      title: 'TASKI',
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
         final width = MediaQuery.sizeOf(context).width;

@@ -235,7 +235,7 @@ class _Header extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      'Taski',
+                      'TASKI',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: (screenSize.width * 0.082)
