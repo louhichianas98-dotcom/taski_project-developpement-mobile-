@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/task_card.dart';
 import 'add_edit_task_screen.dart';
 import 'task_detail_screen.dart';
@@ -18,6 +21,23 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final List<Task> _tasks = sampleTasks();
   TaskFilter _filter = TaskFilter.all;
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    // Rafraîchit les « temps restants » toutes les 30 secondes.
+    _ticker = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   List<Task> get _visibleTasks => switch (_filter) {
         TaskFilter.all => _tasks,
@@ -58,6 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+          persist: false, // sinon une SnackBar avec action ne disparaît pas seule
           content: Text('« ${task.title} » supprimée'),
           action: SnackBarAction(
             label: 'Annuler',
@@ -71,8 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.delete_outline_rounded, size: 32),
         title: const Text('Supprimer la tâche ?'),
-        content: Text(task.title),
+        content: Text(task.title, textAlign: TextAlign.center),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -101,9 +125,9 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildFilters(),
           Expanded(
             child: tasks.isEmpty
-                ? const Center(child: Text('Aucune tâche ici 🎉'))
+                ? const EmptyState(message: 'Rien à afficher ici 🎉')
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 90),
+                    padding: const EdgeInsets.only(top: 4, bottom: 100),
                     itemCount: tasks.length,
                     itemBuilder: (context, i) {
                       final task = tasks[i];
@@ -122,62 +146,111 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addTask,
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('Nouvelle tâche'),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
+    final total = _tasks.length;
     final done = _tasks.where((t) => t.isDone).length;
-    return SizedBox(
-      height: 190,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/images/header.png', fit: BoxFit.cover),
-          Container(color: Colors.black.withValues(alpha: 0.25)),
-          Positioned(
-            left: 20,
-            bottom: 20,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Taski',
-                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+    final late = _tasks.where((t) => t.isOverdue).length;
+    final progress = total == 0 ? 0.0 : done / total;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
+      child: SizedBox(
+        height: 230,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/images/header.png', fit: BoxFit.cover),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black54],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '$done / ${_tasks.length} tâches terminées',
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.task_alt_rounded,
+                            color: Colors.white, size: 30),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Taski',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$done / $total terminées'
+                      '${late > 0 ? '  •  $late en retard' : ''}',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 8,
+                        backgroundColor: Colors.white24,
+                        valueColor:
+                            const AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildFilters() {
-    const labels = {
-      TaskFilter.all: 'Toutes',
-      TaskFilter.todo: 'À faire',
-      TaskFilter.done: 'Terminées',
+    const items = {
+      TaskFilter.all: ('Toutes', Icons.list_rounded),
+      TaskFilter.todo: ('À faire', Icons.radio_button_unchecked),
+      TaskFilter.done: ('Terminées', Icons.check_circle_rounded),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Row(
         children: [
           for (final f in TaskFilter.values)
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(labels[f]!),
+                avatar: Icon(
+                  items[f]!.$2,
+                  size: 18,
+                  color: _filter == f ? Colors.white : Colors.black54,
+                ),
+                label: Text(items[f]!.$1),
+                labelStyle: TextStyle(
+                  color: _filter == f ? Colors.white : Colors.black87,
+                ),
+                selectedColor: Theme.of(context).colorScheme.primary,
+                showCheckmark: false,
                 selected: _filter == f,
                 onSelected: (_) => setState(() => _filter = f),
               ),

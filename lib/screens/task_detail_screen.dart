@@ -35,73 +35,162 @@ class TaskDetailScreen extends StatelessWidget {
 
   Uri _mailUri() {
     final subject = Uri.encodeComponent('Tâche : ${task.title}');
+    final due = task.dueDate != null
+        ? '\nÉchéance : ${formatDateTime(task.dueDate!)}'
+        : '';
     final body = Uri.encodeComponent(
       '${task.title}\n${task.description}\n'
-      'Priorité : ${task.priority.label}'
-      '${task.dueDate != null ? '\nÉchéance : ${formatDate(task.dueDate!)}' : ''}',
+      'Catégorie : ${task.category.label}\n'
+      'Priorité : ${task.priority.label}$due',
     );
     return Uri.parse('mailto:?subject=$subject&body=$body');
   }
 
+  Widget _infoTile(IconData icon, Color color, String title, String value) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: color.withValues(alpha: 0.14),
+        child: Icon(icon, color: color),
+      ),
+      title: Text(title, style: const TextStyle(fontSize: 12)),
+      subtitle: Text(
+        value,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: Colors.black87,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final cat = task.category;
+    final due = task.dueDate;
+    final overdue = task.isOverdue;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Détail'),
-        actions: [
-          IconButton(
-            tooltip: 'Modifier',
-            icon: const Icon(Icons.edit),
-            onPressed: () => _edit(context),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(task.title, style: textTheme.headlineSmall),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: [
-              Chip(
-                avatar: Icon(Icons.flag, color: task.priority.color, size: 18),
-                label: Text('Priorité ${task.priority.label.toLowerCase()}'),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 220,
+            foregroundColor: Colors.white,
+            backgroundColor: cat.color,
+            actions: [
+              IconButton(
+                tooltip: 'Modifier',
+                icon: const Icon(Icons.edit_rounded),
+                onPressed: () => _edit(context),
               ),
-              Chip(
-                avatar: Icon(
-                  task.isDone ? Icons.check_circle : Icons.pending,
-                  size: 18,
-                ),
-                label: Text(task.isDone ? 'Terminée' : 'À faire'),
-              ),
-              if (task.dueDate != null)
-                Chip(
-                  avatar: const Icon(Icons.event, size: 18),
-                  label: Text(formatDate(task.dueDate!)),
-                ),
             ],
-          ),
-          const SizedBox(height: 20),
-          Text('Description', style: textTheme.titleMedium),
-          const SizedBox(height: 6),
-          Text(task.description.isEmpty
-              ? 'Aucune description.'
-              : task.description),
-          const SizedBox(height: 28),
-          if (task.link != null)
-            ElevatedButton.icon(
-              onPressed: () => _launch(context, _normalizedLink()),
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Ouvrir le lien'),
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                task.title,
+                style: const TextStyle(fontSize: 16, color: Colors.white),
+              ),
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(cat.image, fit: BoxFit.cover),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black54],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => _launch(context, _mailUri()),
-            icon: const Icon(Icons.mail_outline),
-            label: const Text('Partager par e-mail'),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Card(
+                  child: Column(
+                    children: [
+                      _infoTile(cat.icon, cat.color, 'Catégorie', cat.label),
+                      _infoTile(Icons.flag_rounded, task.priority.color,
+                          'Priorité', task.priority.label),
+                      _infoTile(
+                        task.isDone
+                            ? Icons.check_circle_rounded
+                            : Icons.pending_rounded,
+                        task.isDone ? Colors.green : Colors.indigo,
+                        'Statut',
+                        task.isDone ? 'Terminée' : 'À faire',
+                      ),
+                      if (due != null) ...[
+                        _infoTile(Icons.event_rounded, Colors.indigo,
+                            'Échéance', formatDateTime(due)),
+                        if (!task.isDone)
+                          _infoTile(
+                            Icons.timer_rounded,
+                            overdue ? Colors.red : Colors.teal,
+                            overdue ? 'Retard' : 'Temps restant',
+                            remainingLabel(due),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.notes_rounded, size: 20),
+                            SizedBox(width: 8),
+                            Text('Description',
+                                style: TextStyle(fontWeight: FontWeight.w600)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(task.description.isEmpty
+                            ? 'Aucune description.'
+                            : task.description),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    task.copyWith(isDone: !task.isDone),
+                  ),
+                  icon: Icon(task.isDone
+                      ? Icons.undo_rounded
+                      : Icons.check_circle_rounded),
+                  label: Text(task.isDone
+                      ? 'Remettre à faire'
+                      : 'Marquer comme terminée'),
+                ),
+                if (task.link != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => _launch(context, _normalizedLink()),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                    label: const Text('Ouvrir le lien'),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => _launch(context, _mailUri()),
+                  icon: const Icon(Icons.mail_outline_rounded),
+                  label: const Text('Partager par e-mail'),
+                ),
+              ]),
+            ),
           ),
         ],
       ),
