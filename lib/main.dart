@@ -13,6 +13,17 @@ class TaskiApp extends StatelessWidget {
     return MaterialApp(
       title: 'Taski',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        final width = MediaQuery.sizeOf(context).width;
+        final textScale = (width / 390).clamp(0.85, 1.15).toDouble();
+        final theme = Theme.of(context);
+        return Theme(
+          data: theme.copyWith(
+            textTheme: theme.textTheme.apply(fontSizeFactor: textScale),
+          ),
+          child: child!,
+        );
+      },
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: scheme,

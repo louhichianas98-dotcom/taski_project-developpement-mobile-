@@ -130,8 +130,8 @@ class TaskCard extends StatelessWidget {
                                     ),
                                     child: Text(
                                       remainingLabel(due),
-                                      style: TextStyle(
-                                        fontSize: 12,
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
                                         fontWeight: FontWeight.w600,
                                         color: overdue
                                             ? Colors.red

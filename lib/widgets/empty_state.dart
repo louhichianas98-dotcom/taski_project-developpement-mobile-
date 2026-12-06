@@ -13,13 +13,24 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.sizeOf(context);
+    final imageWidth = (screenSize.width * 0.72).clamp(180.0, 420.0).toDouble();
+    final imageHeight = (screenSize.height * 0.24)
+        .clamp(120.0, 240.0)
+        .toDouble();
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/images/empty.png', height: 180),
+            Image.asset(
+              'assets/images/empty.png',
+              width: imageWidth,
+              height: imageHeight,
+              fit: BoxFit.contain,
+            ),
             const SizedBox(height: 16),
             Text(title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 6),

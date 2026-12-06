@@ -80,6 +80,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     final t = _task;
     final due = t.dueDate;
     final overdue = t.isOverdue;
+    final screenSize = MediaQuery.sizeOf(context);
+    final widthBasedHeaderHeight = screenSize.width * 0.4;
+    final heightBasedHeaderLimit = screenSize.height * 0.42;
+    final expandedHeaderHeight =
+        (widthBasedHeaderHeight < heightBasedHeaderLimit
+                ? widthBasedHeaderHeight
+                : heightBasedHeaderLimit)
+            .clamp(160.0, 320.0)
+            .toDouble();
+    final titleInset = (screenSize.width * 0.14).clamp(48.0, 72.0).toDouble();
 
     return PopScope(
       canPop: false,
@@ -91,7 +101,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           slivers: [
             SliverAppBar(
               pinned: true,
-              expandedHeight: 220,
+              expandedHeight: expandedHeaderHeight,
               backgroundColor: t.category.color,
               foregroundColor: Colors.white,
               leading: IconButton(
@@ -106,18 +116,25 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 ),
               ],
               flexibleSpace: FlexibleSpaceBar(
-                titlePadding: const EdgeInsetsDirectional.only(
-                    start: 72, bottom: 16, end: 72),
-                title: Text(
-                  t.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white),
+                titlePadding: EdgeInsetsDirectional.only(
+                  start: titleInset,
+                  bottom: 16,
+                  end: titleInset,
+                ),
+                title: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    t.title,
+                    maxLines: 1,
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ),
                 background: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(t.category.image, fit: BoxFit.cover),
+                    ColoredBox(color: t.category.color),
+                    Image.asset(t.category.image, fit: BoxFit.contain),
                     DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -198,14 +215,19 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
-                                    Icon(Icons.notes, size: 20),
-                                    SizedBox(width: 10),
-                                    Text('Description',
-                                        style: TextStyle(
+                                    const Icon(Icons.notes, size: 20),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      'Description',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 16)),
+                                          ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(height: 8),

@@ -195,15 +195,26 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = total == 0 ? 0.0 : done / total;
+    final screenSize = MediaQuery.sizeOf(context);
+    final widthBasedHeaderHeight = screenSize.width * 0.4;
+    final heightBasedHeaderLimit = screenSize.height * 0.42;
+    final headerHeight =
+        (widthBasedHeaderHeight < heightBasedHeaderLimit
+                ? widthBasedHeaderHeight
+                : heightBasedHeaderLimit)
+                .clamp(220.0, 320.0)
+            .toDouble();
+
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       child: SizedBox(
-        height: 210,
+        height: headerHeight,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset('assets/images/header.png', fit: BoxFit.cover),
+            const ColoredBox(color: Color(0xFF5B61B8)),
+            Image.asset('assets/images/header.png', fit: BoxFit.contain),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -223,11 +234,13 @@ class _Header extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Taski',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 32,
+                        fontSize: (screenSize.width * 0.082)
+                            .clamp(28.0, 36.0)
+                            .toDouble(),
                         fontWeight: FontWeight.w800,
                       ),
                     ),
