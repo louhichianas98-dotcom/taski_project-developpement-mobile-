@@ -1,5 +1,5 @@
 name: taski
-description: Taski - application Flutter de gestion de tâches.
+description: Application de gestion de tâches.
 publish_to: "none"
 version: 1.0.0+1
 
@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
   url_launcher: ^6.3.0
 
 dev_dependencies:

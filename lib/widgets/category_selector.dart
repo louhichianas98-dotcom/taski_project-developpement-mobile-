@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../models/task.dart';
 
-/// Sélecteur de catégorie avec icônes (ChoiceChip).
+/// Choix de la catégorie sous forme de puces avec icônes.
 class CategorySelector extends StatelessWidget {
-  final TaskCategory value;
-  final ValueChanged<TaskCategory> onChanged;
-
   const CategorySelector({
     super.key,
     required this.value,
     required this.onChanged,
   });
 
+  final TaskCategory value;
+  final ValueChanged<TaskCategory> onChanged;
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
+      spacing: 10,
       runSpacing: 8,
       children: [
         for (final c in TaskCategory.values)
@@ -24,15 +24,19 @@ class CategorySelector extends StatelessWidget {
             avatar: Icon(
               c.icon,
               size: 18,
-              color: value == c ? Colors.white : c.color,
+              color: c == value ? Colors.white : c.color,
             ),
             label: Text(c.label),
             labelStyle: TextStyle(
-              color: value == c ? Colors.white : Colors.black87,
+              color: c == value ? Colors.white : null,
+              fontWeight: FontWeight.w500,
             ),
-            selected: value == c,
+            selected: c == value,
             selectedColor: c.color,
+            backgroundColor: Colors.white,
             showCheckmark: false,
+            side: BorderSide.none,
+            shape: const StadiumBorder(),
             onSelected: (_) => onChanged(c),
           ),
       ],

@@ -1,27 +1,35 @@
 import 'package:flutter/material.dart';
 
-/// Illustration + message affichés quand la liste est vide (sans état).
+/// Illustration et message affichés quand la liste est vide.
 class EmptyState extends StatelessWidget {
-  final String message;
+  const EmptyState({
+    super.key,
+    this.title = 'Aucune tâche',
+    this.message = 'Appuyez sur « Nouvelle tâche » pour commencer.',
+  });
 
-  const EmptyState({super.key, required this.message});
+  final String title;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset('assets/images/empty.png', height: 170),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: Colors.black54),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset('assets/images/empty.png', height: 180),
+            const SizedBox(height: 16),
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
       ),
     );
   }

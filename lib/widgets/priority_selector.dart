@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../models/task.dart';
 
-/// Sélecteur de priorité avec boutons radio (widget sans état).
-/// Nécessite Flutter >= 3.32 (RadioGroup).
+/// Sélecteur de priorité à boutons radio (Basse / Moyenne / Haute).
 class PrioritySelector extends StatelessWidget {
-  final Priority value;
-  final ValueChanged<Priority> onChanged;
-
   const PrioritySelector({
     super.key,
     required this.value,
     required this.onChanged,
   });
+
+  final Priority value;
+  final ValueChanged<Priority> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +24,15 @@ class PrioritySelector extends StatelessWidget {
         children: [
           for (final p in Priority.values)
             Expanded(
-              child: RadioListTile<Priority>(
-                value: p,
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(p.label, style: TextStyle(color: p.color)),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => onChanged(p),
+                child: Row(
+                  children: [
+                    Radio<Priority>(value: p),
+                    Text(p.label, style: TextStyle(color: p.color)),
+                  ],
+                ),
               ),
             ),
         ],
